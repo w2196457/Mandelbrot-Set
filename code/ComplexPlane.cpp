@@ -83,7 +83,14 @@ void ComplexPlane::loadText(Text& text)
 size_t ComplexPlane::countIterations(Vector2f coord)
 {
 	complex<float> z(coord.x, coord.y);
+	//mandelbrot
 	complex<float> c = z;
+	
+	//julia1
+	//complex<float> c(-0.8f, 0.156f);
+	//julia2
+	//complex<float> c(-0.4f, -0.59f);
+	
 	size_t i = 0;
 	while((z.real() * z.real() + z.imag() * z.imag()) < 4.0f && i < MAX_ITER)
 	{
