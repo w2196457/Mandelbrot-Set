@@ -9,7 +9,7 @@ int main()
 	ComplexPlane plane(windowWidth, windowHeight);
 
 	Font font;
-	if (!font.loadFromFile("fonts\\Manrope-Regular.ttf"))
+	if (!font.loadFromFile("fonts/Manrope-Regular.ttf"))
 	{
 		cerr << "Error loading font file." << endl;
 		return -1;
@@ -18,7 +18,7 @@ int main()
 	Text text;
 	text.setFont(font);
 	text.setFillColor(Color::White);
-
+	text.setCharacterSize(12);
 	while (window.isOpen())
 	{
 		// Input segment
