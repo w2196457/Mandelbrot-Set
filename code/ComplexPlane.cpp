@@ -10,6 +10,7 @@ ComplexPlane::ComplexPlane(int pixelWidth, int pixelHeight) : m_vArray(Primitive
 	m_state = State::CALCULATING;
 	m_exponent = 2.0f;
 	m_fractalSet = FractalSet::MANDELBROT;
+	m_palette = ColorPalette::ORIGINAL;
 }
 
 void ComplexPlane::draw(RenderTarget& target, RenderStates states) const
@@ -94,7 +95,8 @@ void ComplexPlane::loadText(Text& text)
 		<< "Cursor: (" << m_mouseLocation.x << ", " << m_mouseLocation.y << ")\n"
 		<< "Left-Click to Zoom In" << "\n"
 		<< "Right-Click to Zoom Out" << "\n"
-		<< "Zoom Level: " << m_zoomCount;
+		<< "Zoom Level: " << m_zoomCount << "\n"
+		<< "Press P to change palette" << "\n";
 	text.setString(oss.str());
 }
 
@@ -104,28 +106,83 @@ size_t ComplexPlane::countIterations(Vector2f coord)
 	complex<float> z(coord.x, coord.y);
 	//mandelbrot
 	complex<float> c = z;
+	//burning ship
+	//z = complex<float>(0.0f, 0.0f);
 	
 	//julia1
 	//complex<float> c(-0.8f, 0.156f);
 	//julia2
 	//complex<float> c(-0.4f, -0.59f);
+
+
 	
 	size_t i = 0;
 	while((z.real() * z.real() + z.imag() * z.imag()) < 4.0f && i < MAX_ITER)
 	{
+		//burning ship
+		//z = complex<float>(abs(z.real()), abs(z.imag()));
 		z = pow(z, m_exponent) + c;
 		i++;
 	}
 	return i;
 }
 
+
+void ComplexPlane::cyclePalette() {
+	switch (m_palette) {
+	case ColorPalette::ORIGINAL:
+		m_palette = ColorPalette::NIGHTCITY;
+		break;
+
+	case ColorPalette::NIGHTCITY:
+		m_palette = ColorPalette::FIRE;
+		break;
+	
+	case ColorPalette::FIRE:
+		m_palette = ColorPalette::ORIGINAL;
+		break;
+	}
+
+	m_state = State::CALCULATING;
+
+}
+
 void ComplexPlane::iterationsToRGB(size_t count, Uint8& r, Uint8& g, Uint8& b)
 {
 	float t = (float)count / (float)MAX_ITER;
-	r = (Uint8)(9 * (1 - t) * t * t * t * 255);
-	g = (Uint8)(15 * (1 - t) * (1 - t) * t * t * 255);
-	b = (Uint8)(8.5 * (1 - t) * (1 - t) * (1 - t) * t * 255);
+
+	if (count == MAX_ITER)
+	{
+		r = 0;
+		g = 0;
+		b = 0;
+		return;
+	}
+
+	switch (m_palette)
+	{
+	case ColorPalette::ORIGINAL:
+		r = (Uint8)(9 * (1 - t) * t * t * t * 255);
+		g = (Uint8)(15 * (1 - t) * (1 - t) * t * t * 255);
+		b = (Uint8)(8.5 * (1 - t) * (1 - t) * (1 - t) * t * 255);
+		break;
+
+	case ColorPalette::NIGHTCITY:
+		r = (Uint8)(255 * pow(sin(3.56960f * t), 2));
+		g = (Uint8)(255 * t * t);
+		b = (Uint8)(255 * sin(3.14159f * t / 1.75));
+		break;
+
+	case ColorPalette::FIRE:
+		r = (Uint8)(9 * (1 - t) * t * 255 / 2.25);
+		g = (Uint8)(9 * (1 - t) * t * t * t * 255);
+		b = (Uint8)(1.5 * (1 - t) * t * t * t * 255);
+		break;
+	}
+	
 }
+	
+
 
 Vector2f ComplexPlane::mapPixelToCoords(Vector2i mousePixel)
 {

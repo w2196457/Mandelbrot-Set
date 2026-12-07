@@ -52,6 +52,9 @@ int main()
 					case Keyboard::Escape:
 						window.close();
 						break;
+					case Keyboard::P:
+					plane.cyclePalette();
+					break;
 					//case Keyboard::Up:
 					//	expIncrease();
 					//	plane.updateRender();
@@ -64,6 +67,7 @@ int main()
 						break;
 				}
 			}
+
 		}
 
 		// Scene update segment

@@ -31,6 +31,13 @@ enum class FractalSet
 	BURNING_SHIP
 };
 
+enum class ColorPalette
+{
+	ORIGINAL,
+	NIGHTCITY,
+	FIRE
+};
+
 
 class ComplexPlane : public Drawable
 {
@@ -43,6 +50,7 @@ public:
 	void setMouseLocation(Vector2i mousePixel);
 	void loadText(Text& text);
 	void updateRender();
+	void cyclePalette();
 
 
 private:
@@ -62,4 +70,6 @@ private:
 
 	FractalSet m_fractalSet;
 	string fractalSetToString();
+
+	ColorPalette m_palette;
 };
