@@ -1,6 +1,5 @@
 #pragma once
 #include <SFML/Graphics.hpp>
-#include <SFML/Audio.hpp>
 #include <iostream>
 #include <string>
 #include <sstream>
@@ -51,7 +50,8 @@ public:
 	void loadText(Text& text);
 	void updateRender();
 	void cyclePalette();
-
+	void expMod(bool up);
+	void cycleSet();
 
 private:
 	VertexArray m_vArray;
@@ -63,13 +63,11 @@ private:
 	int m_zoomCount;
 	float m_aspect_ratio;
 	float m_exponent;
+	FractalSet m_fractalSet;
+	ColorPalette m_palette;
 
 	size_t countIterations(Vector2f coord);
 	void iterationsToRGB(size_t count, Uint8& r, Uint8& g, Uint8& b);
 	Vector2f mapPixelToCoords(Vector2i mousePixel);
-
-	FractalSet m_fractalSet;
 	string fractalSetToString();
-
-	ColorPalette m_palette;
 };

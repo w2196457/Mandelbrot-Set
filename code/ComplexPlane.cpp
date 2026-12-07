@@ -40,7 +40,7 @@ void ComplexPlane::updateRender()
 						{
 							m_vArray[j + i * m_pixel_size.x].position = { (float)j, (float)i };
 							Vector2f coord = mapPixelToCoords(Vector2i(j, i));
-							int count = countIterations(coord);
+							size_t count = countIterations(coord);
 							Uint8 r, g, b;
 							iterationsToRGB(count, r, g, b);
 
@@ -93,34 +93,81 @@ void ComplexPlane::loadText(Text& text)
 	oss << fractalSetToString() << "\n"
 		<< "Center: (" << m_plane_center.x << ", " << m_plane_center.y << ")\n"
 		<< "Cursor: (" << m_mouseLocation.x << ", " << m_mouseLocation.y << ")\n"
-		<< "Left-Click to Zoom In" << "\n"
-		<< "Right-Click to Zoom Out" << "\n"
+		<< "Left-click to Zoom In" << "\n"
+		<< "Right-click to Zoom Out" << "\n"
 		<< "Zoom Level: " << m_zoomCount << "\n"
-		<< "Press P to change palette" << "\n";
+		<< "Press P to change Palette" << "\n"
+		<< "Press C to change Fractal Set" << "\n"
+		<< "Press Up or Down to change exponent value";
 	text.setString(oss.str());
 }
 
+void ComplexPlane::expMod(bool up)
+{
+	if (up)
+	{
+		m_exponent += 1.0f;
+		m_state = State::CALCULATING;
+	}
+	else if (m_exponent > 2.0f)
+	{
+		m_exponent -= 1.0f;
+		m_state = State::CALCULATING;
+	}
+}
+
+void ComplexPlane::cycleSet()
+{
+	switch (m_fractalSet)
+	{
+	case FractalSet::MANDELBROT:
+		m_fractalSet = FractalSet::JULIA;
+		break;
+	case FractalSet::JULIA:
+		m_fractalSet = FractalSet::BURNING_SHIP;
+		break;
+	case FractalSet::BURNING_SHIP:
+		m_fractalSet = FractalSet::MANDELBROT;
+		break;
+	}
+	m_state = State::CALCULATING;
+}
 
 size_t ComplexPlane::countIterations(Vector2f coord)
 {
-	complex<float> z(coord.x, coord.y);
-	//mandelbrot
-	complex<float> c = z;
-	//burning ship
-	//z = complex<float>(0.0f, 0.0f);
-	
 	//julia1
 	//complex<float> c(-0.8f, 0.156f);
-	//julia2
+	////julia2
 	//complex<float> c(-0.4f, -0.59f);
 
+	complex<float> z, c;
 
+	switch (m_fractalSet)
+	{
+		case FractalSet::MANDELBROT:
+			z = complex<float>(coord.x, coord.y);
+			c = z;
+			break;
+		case FractalSet::JULIA:
+			// Initialize c for Julia set
+			z = complex<float>(coord.x, coord.y);
+			c = complex<float>(-0.8f, 0.156f);
+			break;
+		case FractalSet::BURNING_SHIP:
+			// Initialize z for Burning Ship set
+			z = complex<float>(0.0f, 0.0f);
+			c = complex<float>(coord.x, coord.y);
+			break;
+	}
 	
 	size_t i = 0;
 	while((z.real() * z.real() + z.imag() * z.imag()) < 4.0f && i < MAX_ITER)
 	{
-		//burning ship
-		//z = complex<float>(abs(z.real()), abs(z.imag()));
+		if (m_fractalSet == FractalSet::BURNING_SHIP) 
+		{
+			z = complex<float>(abs(z.real()), abs(z.imag()));
+		}
+
 		z = pow(z, m_exponent) + c;
 		i++;
 	}
@@ -128,8 +175,10 @@ size_t ComplexPlane::countIterations(Vector2f coord)
 }
 
 
-void ComplexPlane::cyclePalette() {
-	switch (m_palette) {
+void ComplexPlane::cyclePalette() 
+{
+	switch (m_palette) 
+	{
 	case ColorPalette::ORIGINAL:
 		m_palette = ColorPalette::NIGHTCITY;
 		break;
@@ -181,8 +230,6 @@ void ComplexPlane::iterationsToRGB(size_t count, Uint8& r, Uint8& g, Uint8& b)
 	}
 	
 }
-	
-
 
 Vector2f ComplexPlane::mapPixelToCoords(Vector2i mousePixel)
 {

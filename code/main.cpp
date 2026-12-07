@@ -53,16 +53,17 @@ int main()
 						window.close();
 						break;
 					case Keyboard::P:
-					plane.cyclePalette();
-					break;
-					//case Keyboard::Up:
-					//	expIncrease();
-					//	plane.updateRender();
-					//	break;
-					//case Keyboard::Down:
-					//	expDecrease();
-					//	plane.updateRender();
-					//	break;
+						plane.cyclePalette();
+						break;
+					case Keyboard::C:
+						plane.cycleSet();
+						break;
+					case Keyboard::Up:
+						plane.expMod(true);
+						break;
+					case Keyboard::Down:
+						plane.expMod(false);
+						break;
 					default:
 						break;
 				}
