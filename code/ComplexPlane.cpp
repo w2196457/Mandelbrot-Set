@@ -25,13 +25,13 @@ void ComplexPlane::updateRender()
 		vector<thread> threadPool;
 		// Divide screen
 		int chunkSize = m_pixel_size.y / 4;
-		for (int t = 0; i < 4; t++)
+		for (int t = 0; t < 4; t++)
 		{
 			// Find starting and ending rows for current thread
 			int startingRow = t * chunkSize;
 			int endingRow = startingRow + chunkSize;
 			// Push back new thread object
-			threadPool.push_back(thread([startingRow, endingRow]() // Pass lambda function for first thread argument
+			threadPool.push_back(thread([this, startingRow, endingRow]() // Pass lambda function for first thread argument
 				{
 					for (int i = startingRow; i < endingRow && i < m_pixel_size.y; ++i)
 					{

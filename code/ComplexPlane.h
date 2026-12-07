@@ -6,7 +6,8 @@
 #include <sstream>
 #include <complex>
 #include <cmath>
-
+#include <vector>
+#include <thread>
 
 using namespace sf;
 using namespace std;
