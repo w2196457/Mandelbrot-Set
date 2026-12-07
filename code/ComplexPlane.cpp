@@ -19,20 +19,39 @@ void ComplexPlane::draw(RenderTarget& target, RenderStates states) const
 
 void ComplexPlane::updateRender()
 {
+	
 	if (m_state == State::CALCULATING)
 	{
-		for (int i = 0; i < m_pixel_size.y; ++i)
+		vector<thread> threadPool;
+		// Divide screen
+		int chunkSize = m_pixel_size.y / 4;
+		for (int t = 0; i < 4; t++)
 		{
-			for (int j = 0; j < m_pixel_size.x; ++j)
-			{
-				m_vArray[j + i * m_pixel_size.x].position = { (float)j, (float)i };
-				Vector2f coord = mapPixelToCoords(Vector2i(j, i));
-				int count = countIterations(coord);
-				Uint8 r, g, b;
-				iterationsToRGB(count, r, g, b);
+			// Find starting and ending rows for current thread
+			int startingRow = t * chunkSize;
+			int endingRow = startingRow + chunkSize;
+			// Push back new thread object
+			threadPool.push_back(thread([startingRow, endingRow]() // Pass lambda function for first thread argument
+				{
+					for (int i = startingRow; i < endingRow && i < m_pixel_size.y; ++i)
+					{
+						for (int j = 0; j < m_pixel_size.x; ++j)
+						{
+							m_vArray[j + i * m_pixel_size.x].position = { (float)j, (float)i };
+							Vector2f coord = mapPixelToCoords(Vector2i(j, i));
+							int count = countIterations(coord);
+							Uint8 r, g, b;
+							iterationsToRGB(count, r, g, b);
 
-				m_vArray[j + i * m_pixel_size.x].color = { r, g, b };
-			}
+							m_vArray[j + i * m_pixel_size.x].color = { r, g, b };
+						}
+					}
+				}));	
+		}
+		// Wait for all threads to finish
+		for (int t = 0; t < threadPool.size(); t++)
+		{
+			threadPool.at(t).join();
 		}
 		m_state = State::DISPLAYING;
 	}
